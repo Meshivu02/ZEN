@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Register</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        h2 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input.error {
+            border-color: #f44336;
+        }
+
+        input.success {
+            border-color: #4caf50;
+        }
+
+        .error-message {
+            color: #f44336;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-message {
+            color: #4caf50;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .password-strength {
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+        }
+
+        .password-strength-bar.weak {
+            width: 33%;
+            background: #f44336;
+        }
+
+        .password-strength-bar.medium {
+            width: 66%;
+            background: #ff9800;
+        }
+
+        .password-strength-bar.strong {
+            width: 100%;
+            background: #4caf50;
+        }
+
+        .password-requirements {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            margin: 4px 0;
+        }
+
+        .requirement::before {
+            content: '✗';
+            color: #f44336;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        .requirement.met::before {
+            content: '✓';
+            color: #4caf50;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>User Registration</h2>
+
+    <form th:action="@{/register}" th:object="${user}" method="post" id="registrationForm">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" th:field="*{username}" id="username" required />
+            <span class="error-message" id="usernameError"></span>
+            <span class="success-message" id="usernameSuccess"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" th:field="*{email}" id="email" required />
+            <span class="error-message" id="emailError"></span>
+            <span class="success-message" id="emailSuccess"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" th:field="*{password}" id="password" required />
+            <div class="password-strength">
+                <div class="password-strength-bar" id="strengthBar"></div>
+            </div>
+            <div class="password-requirements" id="passwordRequirements">
+                <div class="requirement" id="req-length">At least 8 characters</div>
+                <div class="requirement" id="req-uppercase">One uppercase letter</div>
+                <div class="requirement" id="req-lowercase">One lowercase letter</div>
+                <div class="requirement" id="req-number">One number</div>
+            </div>
+            <span class="error-message" id="passwordError"></span>
+        </div>
+
+        <button type="submit" id="submitBtn">Register</button>
+        <div class="spinner" id="spinner"></div>
+    </form>
+
+    <p class="login-link">Already registered? <a th:href="@{/login}">Login here</a></p>
+</div>
+
+<script>
+    const form = document.getElementById('registrationForm');
+    const username = document.getElementById('username');
+    const email = document.getElementById('email');
+    const password = document.getElementById('password');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Debounce function
+    function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+
+    // 🔹 CHECK USERNAME (REAL DB)
+    async function checkUsername(value) {
+        if (value.length < 3) {
+            showError('username', 'Username must be at least 3 characters');
+            return false;
+        }
+
+        try {
+            const response = await fetch(`/api/check-username?username=${encodeURIComponent(value)}`);
+            const exists = await response.json();
+
+            if (exists) {
+                showError('username', 'This username is already taken');
+                return false;
+            }
+
+            showSuccess('username', 'Username is available');
+            return true;
+        } catch (error) {
+            showError('username', 'Error checking username');
+            return false;
+        }
+    }
+
+    // 🔹 CHECK EMAIL (REAL DB)
+    async function checkEmail(value) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailRegex.test(value)) {
+            showError('email', 'Please enter a valid email address');
+            return false;
+        }
+
+        try {
+            const response = await fetch(`/api/check-email?email=${encodeURIComponent(value)}`);
+            const exists = await response.json();
+
+            if (exists) {
+                showError('email', 'This email is already registered');
+                return false;
+            }
+
+            showSuccess('email', 'Email is available');
+            return true;
+        } catch (error) {
+            showError('email', 'Error checking email');
+            return false;
+        }
+    }
+
+    // 🔹 PASSWORD VALIDATION
+    function validatePassword(value) {
+        const requirements = {
+            length: value.length >= 8,
+            uppercase: /[A-Z]/.test(value),
+            lowercase: /[a-z]/.test(value),
+            number: /[0-9]/.test(value)
+        };
+
+        document.getElementById('req-length').classList.toggle('met', requirements.length);
+        document.getElementById('req-uppercase').classList.toggle('met', requirements.uppercase);
+        document.getElementById('req-lowercase').classList.toggle('met', requirements.lowercase);
+        document.getElementById('req-number').classList.toggle('met', requirements.number);
+
+        const metCount = Object.values(requirements).filter(Boolean).length;
+        const strengthBar = document.getElementById('strengthBar');
+
+        strengthBar.className = 'password-strength-bar';
+        if (metCount <= 2) strengthBar.classList.add('weak');
+        else if (metCount === 3) strengthBar.classList.add('medium');
+        else strengthBar.classList.add('strong');
+
+        const allMet = Object.values(requirements).every(Boolean);
+
+        if (value && !allMet) {
+            password.classList.add('error');
+            password.classList.remove('success');
+        } else if (allMet) {
+            password.classList.remove('error');
+            password.classList.add('success');
+        }
+
+        return allMet;
+    }
+
+    // 🔹 UI HELPERS
+    function showError(field, message) {
+        const input = document.getElementById(field);
+        const errorElement = document.getElementById(`${field}Error`);
+        const successElement = document.getElementById(`${field}Success`);
+
+        input.classList.add('error');
+        input.classList.remove('success');
+        errorElement.textContent = message;
+        errorElement.classList.add('show');
+        successElement.classList.remove('show');
+    }
+
+    function showSuccess(field, message) {
+        const input = document.getElementById(field);
+        const errorElement = document.getElementById(`${field}Error`);
+        const successElement = document.getElementById(`${field}Success`);
+
+        input.classList.remove('error');
+        input.classList.add('success');
+        successElement.textContent = message;
+        successElement.classList.add('show');
+        errorElement.classList.remove('show');
+    }
+
+    function clearValidation(field) {
+        const input = document.getElementById(field);
+        document.getElementById(`${field}Error`).classList.remove('show');
+        document.getElementById(`${field}Success`).classList.remove('show');
+        input.classList.remove('error', 'success');
+    }
+
+    // 🔹 EVENT LISTENERS
+    username.addEventListener('input', debounce((e) => {
+        e.target.value ? checkUsername(e.target.value) : clearValidation('username');
+    }, 500));
+
+    email.addEventListener('input', debounce((e) => {
+        e.target.value ? checkEmail(e.target.value) : clearValidation('email');
+    }, 500));
+
+    password.addEventListener('input', (e) => {
+        validatePassword(e.target.value);
+    });
+
+    // 🔹 FORM SUBMIT
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const usernameValid = await checkUsername(username.value);
+        const emailValid = await checkEmail(email.value);
+        const passwordValid = validatePassword(password.value);
+
+        if (usernameValid && emailValid && passwordValid) {
+            submitBtn.style.display = 'none';
+            document.getElementById('spinner').style.display = 'block';
+            form.submit();
+        }
+    });
+</script>
+
+
+</body>
+</html>
